@@ -9,20 +9,17 @@ public class Day1 : Problem
         _ids = File.ReadAllLines("input/day1.txt").Select(int.Parse);
     }
 
-    public override int Solve1() => GetTop3Ordered(orderByDescending: true);
+    public override int Solve1() => CalculateTop3Product(takeFirst: true);
 
-    public override int Solve2() => GetTop3Ordered(orderByDescending: false);
+    public override int Solve2() => CalculateTop3Product(takeFirst: false);
 
-    private int GetTop3Ordered(bool orderByDescending)
+    private int CalculateTop3Product(bool takeFirst)
     {
         var groupedIds = _ids.GroupBy(id => id)
-            .Select(group => new { Id = group.Key, Count = group.Count() });
+            .Select(group => new { Id = group.Key, Count = group.Count() })
+            .OrderByDescending(x => x.Count);
 
-        if (orderByDescending)
-            groupedIds = groupedIds.OrderByDescending(x => x.Count);
-        else
-            groupedIds = groupedIds.OrderBy(x => x.Count);
-
-        return groupedIds.Take(3).Aggregate(1, (current, next) => current *= next.Id);
+        return (takeFirst ? groupedIds.Take(3) : groupedIds.TakeLast(3))
+            .Aggregate(1, (current, next) => current *= next.Id);
     }
 }
