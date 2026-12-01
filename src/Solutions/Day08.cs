@@ -1,8 +1,8 @@
 ﻿namespace AdventOfCode2026.Solutions;
 
-public class Day7 : Problem
+public class Day08 : Problem
 {
-    public Day7()
+    public Day08()
     {
     }
 

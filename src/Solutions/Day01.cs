@@ -1,12 +1,12 @@
 ﻿namespace AdventOfCode2026.Solutions;
 
-public class Day1 : Problem
+public class Day01 : Problem
 {
     private readonly IEnumerable<int> _ids;
 
-    public Day1()
+    public Day01()
     {
-        _ids = File.ReadAllLines(Path.Combine("input", "day1.txt")).Select(int.Parse);
+        _ids = File.ReadAllLines(Path.Combine("input", "Day01.txt")).Select(int.Parse);
     }
 
     public override int Solve1() => CalculateTop3Product(takeFirst: true);
