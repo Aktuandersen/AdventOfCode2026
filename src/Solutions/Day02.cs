@@ -1,18 +1,63 @@
-﻿namespace AdventOfCode2026.Solutions;
+﻿using System.Collections.Immutable;
+using System.Text;
+
+namespace AdventOfCode2026.Solutions;
 
 public class Day02 : Problem
 {
+    private static readonly ImmutableDictionary<char, int> _waypointToDistanceToRed = new Dictionary<char, int>()
+    {
+        { 'r', 0 },
+        { 'o', 1 },
+        { 'y', 2 },
+        { 'g', 3 },
+        { 'b', 4 },
+        { 'v', 5 },
+    }.ToImmutableDictionary();
+    private static readonly char _startingWaypoint = 'r';
+
+    private readonly string _input;
+
     public Day02()
     {
+        _input = File.ReadAllText(Path.Combine("input", "Day02.txt"));
     }
 
-    public override int Solve1()
-    {
-        return 0;
-    }
+    public override int Solve1() => CalculatePathDistance(_input);
 
     public override int Solve2()
     {
-        return 0;
+        char[] maxDistanceWaypointOrder = ['r', 'v', 'b', 'g', 'y', 'o'];
+
+        StringBuilder orderedPathBuilder = new();
+        foreach (char waypoint in maxDistanceWaypointOrder)
+        {
+            orderedPathBuilder.Append(waypoint, _input.Count(c => c == waypoint));
+        }
+
+        return CalculatePathDistance(orderedPathBuilder.ToString());
+    }
+
+    private static int CalculatePathDistance(string path)
+    {
+        char currentWaypoint = _startingWaypoint;
+
+        return path.Aggregate(0, (distanceTravelled, nextWaypoint) =>
+        {
+            distanceTravelled += CalculateWaypointDistance(currentWaypoint, nextWaypoint);
+            currentWaypoint = nextWaypoint;
+            return distanceTravelled;
+        });
+    }
+
+    private static int CalculateWaypointDistance(char from, char to)
+    {
+        int fromDistance = _waypointToDistanceToRed[from];
+        int toDistance = _waypointToDistanceToRed[to];
+
+        if (toDistance > fromDistance)
+            return toDistance - fromDistance;
+
+        return 6 - (fromDistance - toDistance);
     }
 }
