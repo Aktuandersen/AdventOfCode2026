@@ -20,7 +20,7 @@ public class Day02 : Problem
 
     public Day02()
     {
-        _input = File.ReadAllText(Path.Combine("input", "Day02.txt"));
+        _input = ReadAoCInput().First();
     }
 
     public override int Solve1() => CalculatePathDistance(_input);

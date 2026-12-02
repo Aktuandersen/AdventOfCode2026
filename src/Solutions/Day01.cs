@@ -6,7 +6,7 @@ public class Day01 : Problem
 
     public Day01()
     {
-        _ids = File.ReadAllLines(Path.Combine("input", "Day01.txt")).Select(int.Parse);
+        _ids = ReadAoCInput().Select(int.Parse);
     }
 
     public override int Solve1() => CalculateTop3Product(takeFirst: true);
