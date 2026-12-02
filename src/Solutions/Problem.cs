@@ -30,8 +30,5 @@ public abstract class Problem
     public abstract int Solve1();
     public abstract int Solve2();
 
-    protected IEnumerable<string> ReadAoCInput()
-    {
-        return File.ReadAllLines(Path.Combine("input", $"{GetType().Name}.txt"));
-    }
+    protected string GetInputPath() => Path.Combine("input", $"{GetType().Name}.txt");
 }
