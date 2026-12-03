@@ -4,21 +4,24 @@ public class Day03 : Problem
 {
     private static readonly char _tree = '#';
     private readonly HashSet<TreeLocation> _treeLocations;
+
     public Day03()
     {
         string[] grid = File.ReadAllLines(GetInputPath());
         _treeLocations = [.. ReadTreeLocationsFromGrid(grid)];
     }
 
-    public override int Solve1() => _treeLocations.Aggregate(0, (squareCount, tree) => squareCount += GetSquareCount(tree, includeRotated: false));
+    public override int Solve1() => GetTotalSquareCount(includeRotated: false);
 
-    public override int Solve2() => _treeLocations.Aggregate(0, (squareCount, tree) => squareCount += GetSquareCount(tree, includeRotated: true));
+    public override int Solve2() => GetTotalSquareCount(includeRotated: true);
 
-    private int GetSquareCount(TreeLocation upperLeftCorner, bool includeRotated)
+    private int GetTotalSquareCount(bool includeRotated) => _treeLocations.Aggregate(0, (squareCount, tree) => squareCount += GetSquareCountForSingleTree(tree, includeRotated));
+
+    private int GetSquareCountForSingleTree(TreeLocation upperLeftCorner, bool includeRotated)
     {
         IEnumerable<TreeLocation> upperRightCorners = _treeLocations
             .Where(tree => includeRotated ? tree.Row >= upperLeftCorner.Row : tree.Row == upperLeftCorner.Row)
-            .Where(l => l.Column > upperLeftCorner.Column);
+            .Where(tree => tree.Column > upperLeftCorner.Column);
 
         return upperRightCorners.Aggregate(0, (squareCount, upperRightCorner) =>
         {
