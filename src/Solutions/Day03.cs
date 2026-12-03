@@ -8,7 +8,7 @@ public class Day03 : Problem
     public Day03()
     {
         string[] grid = File.ReadAllLines(GetInputPath());
-        _treeLocations = [.. ReadTreeLocationsFromGrid(grid)];
+        _treeLocations = [.. GetTreeLocations(grid)];
     }
 
     public override int Solve1() => GetTotalSquareCount(includeRotated: false);
@@ -38,7 +38,7 @@ public class Day03 : Problem
         });
     }
 
-    private static IEnumerable<TreeLocation> ReadTreeLocationsFromGrid(string[] grid)
+    private static IEnumerable<TreeLocation> GetTreeLocations(string[] grid)
     {
         for (int i = 0; i < grid.Length; i++)
         {
