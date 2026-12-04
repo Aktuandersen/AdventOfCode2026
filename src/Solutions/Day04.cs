@@ -3,43 +3,44 @@
 public class Day04 : Problem
 {
     private static readonly char _wildCard = '?';
-    private readonly IEnumerable<string> _barCodes;
+    private readonly IEnumerable<string> _barcodes;
+
     public Day04()
     {
-        _barCodes = File.ReadAllLines(GetInputPath());
+        _barcodes = File.ReadAllLines(GetInputPath());
     }
 
-    public override int Solve1() => _barCodes.Sum(GetMinimumInstructionCount);
+    public override int Solve1() => _barcodes.Sum(GetMinimumInstructionCount);
 
     public override int Solve2()
     {
-        string longBarCode = string.Concat(_barCodes);
-        return GetMinimumInstructionCount(longBarCode);
+        string longBarcode = string.Concat(_barcodes);
+        return GetMinimumInstructionCount(longBarcode);
     }
 
-    private static int GetMinimumInstructionCount(string barCode)
+    private static int GetMinimumInstructionCount(string barcode)
     {
-        for (int i = 1; i < barCode.Length; i++)
+        for (int i = 1; i < barcode.Length; i++)
         {
-            if (IsValidInstruction(barCode, barCode[..i]))
+            if (IsValidInstruction(barcode, barcode[..i]))
                 return i;
         }
 
-        return barCode.Length;
+        return barcode.Length;
     }
 
-    private static bool IsValidInstruction(string barCode, string instruction)
+    private static bool IsValidInstruction(string barcode, string instruction)
     {
         List<char> instructionCharacters = [.. instruction];
 
-        for (int i = 0; i < barCode.Length; i++)
+        for (int i = 0; i < barcode.Length; i++)
         {
             int cycleIndex = i % instruction.Length;
 
             if (instructionCharacters[cycleIndex] == _wildCard)
-                instructionCharacters[cycleIndex] = barCode[i];
+                instructionCharacters[cycleIndex] = barcode[i];
 
-            if (barCode[i] != _wildCard && barCode[i] != instructionCharacters[cycleIndex])
+            if (barcode[i] != _wildCard && barcode[i] != instructionCharacters[cycleIndex])
                 return false;
         }
 
