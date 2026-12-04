@@ -1,6 +1,4 @@
-﻿using System.Text;
-
-namespace AdventOfCode2026.Solutions;
+﻿namespace AdventOfCode2026.Solutions;
 
 public class Day04 : Problem
 {
@@ -11,169 +9,37 @@ public class Day04 : Problem
         _barCodes = File.ReadAllLines(GetInputPath());
     }
 
-    public override int Solve1()
-    {
-        int count = 0;
-        foreach (string barCode in _barCodes)
-        {
-            count += GetMinimumInstruction(barCode).Count();
-        }
-
-        return count;// _barCodes.Sum(GetMinimumInstructionCount);
-    }
+    public override int Solve1() => _barCodes.Sum(GetMinimumInstructionCount);
 
     public override int Solve2()
     {
-        Console.WriteLine(GetLongBarCode());
-        return 0;
+        string longBarCode = string.Concat(_barCodes);
+        return GetMinimumInstructionCount(longBarCode);
     }
 
-    private string GetLongBarCode()
+    private static int GetMinimumInstructionCount(string barCode)
     {
-        StringBuilder longBarCode = new();
-        foreach (string barCode in _barCodes)
+        for (int i = 1; i < barCode.Length; i++)
         {
-            longBarCode.Append(barCode);
+            if (IsValidInstruction(barCode, barCode[..i]))
+                return i;
         }
 
-        return longBarCode.ToString();
+        return barCode.Length;
     }
 
-    private static string GetMinimumInstruction(string barCode)
+    private static bool IsValidInstruction(string barCode, string instruction)
     {
-        if (barCode.All(c => c == _wildCard))
-            return "?";
+        List<char> instructionCharacters = [.. instruction];
 
-        IEnumerable<char> barCodeColors = barCode.Where(c => c != _wildCard).Distinct();
-
-        foreach (char barCodeColor in barCodeColors)
-        {
-            if (IsCorrectInstruction(barCode, $"{barCodeColor}"))
-                return $"{barCodeColor}";
-        }
-
-        foreach (char color1 in barCodeColors)
-        {
-            foreach (char color2 in barCodeColors)
-            {
-                if (IsCorrectInstruction(barCode, $"{color1}{color2}"))
-                    return $"{color1}{color2}";
-            }
-        }
-
-        foreach (char color1 in barCodeColors)
-        {
-            foreach (char color2 in barCodeColors)
-            {
-                foreach (char color3 in barCodeColors)
-                    if (IsCorrectInstruction(barCode, $"{color1}{color2}{color3}"))
-                        return $"{color1}{color2}{color3}";
-            }
-        }
-
-        foreach (char color1 in barCodeColors)
-        {
-            foreach (char color2 in barCodeColors)
-            {
-                foreach (char color3 in barCodeColors)
-                {
-                    foreach (char color4 in barCodeColors)
-                        if (IsCorrectInstruction(barCode, $"{color1}{color2}{color3}{color4}"))
-                            return $"{color1}{color2}{color3}{color4}";
-                }
-            }
-        }
-
-        foreach (char color1 in barCodeColors)
-        {
-            foreach (char color2 in barCodeColors)
-            {
-                foreach (char color3 in barCodeColors)
-                {
-                    foreach (char color4 in barCodeColors)
-                    {
-                        foreach (char color5 in barCodeColors)
-                            if (IsCorrectInstruction(barCode, $"{color1}{color2}{color3}{color4}{color5}"))
-                                return $"{color1}{color2}{color3}{color4}{color5}";
-                    }
-                }
-            }
-        }
-
-        foreach (char color1 in barCodeColors)
-        {
-            foreach (char color2 in barCodeColors)
-            {
-                foreach (char color3 in barCodeColors)
-                {
-                    foreach (char color4 in barCodeColors)
-                    {
-                        foreach (char color5 in barCodeColors)
-                        {
-                            foreach (char color6 in barCodeColors)
-                                if (IsCorrectInstruction(barCode, $"{color1}{color2}{color3}{color4}{color5}{color6}"))
-                                    return $"{color1}{color2}{color3}{color4}{color5}{color6}";
-                        }
-                    }
-                }
-            }
-        }
-
-        foreach (char color1 in barCodeColors)
-        {
-            foreach (char color2 in barCodeColors)
-            {
-                foreach (char color3 in barCodeColors)
-                {
-                    foreach (char color4 in barCodeColors)
-                    {
-                        foreach (char color5 in barCodeColors)
-                        {
-                            foreach (char color6 in barCodeColors)
-                            {
-                                foreach (char color7 in barCodeColors)
-                                    if (IsCorrectInstruction(barCode, $"{color1}{color2}{color3}{color4}{color5}{color6}{color7}"))
-                                        return $"{color1}{color2}{color3}{color4}{color5}{color6}{color7}";
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        foreach (char color1 in barCodeColors)
-        {
-            foreach (char color2 in barCodeColors)
-            {
-                foreach (char color3 in barCodeColors)
-                {
-                    foreach (char color4 in barCodeColors)
-                    {
-                        foreach (char color5 in barCodeColors)
-                        {
-                            foreach (char color6 in barCodeColors)
-                            {
-                                foreach (char color7 in barCodeColors)
-                                {
-                                    foreach (char color8 in barCodeColors)
-                                        if (IsCorrectInstruction(barCode, $"{color1}{color2}{color3}{color4}{color5}{color6}{color7}{color8}"))
-                                            return $"{color1}{color2}{color3}{color4}{color5}{color6}{color7}{color8}";
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        return "Not Found";
-    }
-
-    private static bool IsCorrectInstruction(string barCode, string instruction)
-    {
         for (int i = 0; i < barCode.Length; i++)
         {
-            if (barCode[i] != _wildCard && barCode[i] != instruction[i % instruction.Length])
+            int cycleIndex = i % instruction.Length;
+
+            if (instructionCharacters[cycleIndex] == _wildCard)
+                instructionCharacters[cycleIndex] = barCode[i];
+
+            if (barCode[i] != _wildCard && barCode[i] != instructionCharacters[cycleIndex])
                 return false;
         }
 
