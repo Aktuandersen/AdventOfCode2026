@@ -1,16 +1,19 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Diagnostics;
+using System.Text.RegularExpressions;
 
 namespace AdventOfCode2026.Solutions;
 
 public partial class Day05 : Problem
 {
-    private readonly IEnumerable<string> _buttons;
-
+    private static readonly int _maxDisplayLength = 4;
     private readonly IEnumerable<Func<string, string>> _buttonOperations;
 
     public Day05()
     {
-        _buttons = File.ReadAllText(GetInputPath()).Split(' ').Select(s => s[1..^1]);
+        _buttonOperations = File.ReadAllText(GetInputPath())
+            .Split(' ')
+            .Select(s => s[1..^1])
+            .Select(InputToButtonOperation);
     }
 
     public override int Solve1() => GetSumOfUniquePossibleDisplays(maxDepth: 3);
@@ -20,50 +23,75 @@ public partial class Day05 : Problem
 
     private int GetSumOfUniquePossibleDisplays(int maxDepth)
     {
-        HashSet<string> results = ["0"];
+        HashSet<string> uniqueDisplays = ["0"];
         HashSet<string> displaysToCheck = ["0"];
         int depth = 0;
 
         while (displaysToCheck.Count > 0 && depth < maxDepth)
         {
             IEnumerable<string> nexLevelDisplays = [.. ApplyEachButtonOnceToEveryDisplay(displaysToCheck)];
-            displaysToCheck = [.. nexLevelDisplays.Except(results)];
-            results.UnionWith(nexLevelDisplays);
+            displaysToCheck = [.. nexLevelDisplays.Except(uniqueDisplays)];
+            uniqueDisplays.UnionWith(nexLevelDisplays);
             depth++;
         }
 
-        return results.Sum(int.Parse);
+        return uniqueDisplays.Sum(int.Parse);
     }
 
     private IEnumerable<string> ApplyEachButtonOnceToEveryDisplay(IEnumerable<string> displays)
     {
         foreach (string display in displays)
         {
-            foreach (string button in _buttons)
+            foreach (Func<string, string> buttonOperation in _buttonOperations)
             {
-                yield return Apply(display, button);
+                yield return ApplyButtonOperation(display, buttonOperation);
             }
         }
     }
 
-    private static string Apply(string display, string operation)
+    private static string ApplyButtonOperation(string display, Func<string, string> buttonOperation)
     {
-        string result = operation switch
-        {
-            string _ when Add().IsMatch(operation) => display + Add().Match(operation).Groups[1].Value,
-            string _ when Multiply().IsMatch(operation) => (int.Parse(display) * int.Parse(Multiply().Match(operation).Groups[1].Value)).ToString(),
-            string _ when Divide().IsMatch(operation) => (int.Parse(display) / int.Parse(Divide().Match(operation).Groups[1].Value)).ToString(),
-            string _ when Replace().IsMatch(operation) => (int.Parse(display.Replace(Replace().Match(operation).Groups[1].Value, Replace().Match(operation).Groups[2].Value))).ToString(),
-            "oct" => Convert.ToString(int.Parse(display), 8),
-            "bksp" => display.Length == 1 ? "0" : display.ToString()[..^1],
-            _ => display
-        };
+        string result = buttonOperation(display);
+        return result.Length <= _maxDisplayLength ? result : display;
+    }
 
-        return result.Length <= 4 ? result : display;
+    private static Func<string, string> InputToButtonOperation(string input)
+    {
+        if (Append().IsMatch(input))
+        {
+            string toAppend = Append().Match(input).Groups[1].Value;
+            return (display) => display + toAppend;
+        }
+
+        if (Multiply().IsMatch(input))
+        {
+            int factor = int.Parse(Multiply().Match(input).Groups[1].Value);
+            return (display) => (int.Parse(display) * factor).ToString();
+        }
+
+        if (Divide().IsMatch(input))
+        {
+            int divider = int.Parse(Divide().Match(input).Groups[1].Value);
+            return (display) => (int.Parse(display) / divider).ToString();
+        }
+
+        if (Replace().IsMatch(input))
+        {
+            GroupCollection groups = Replace().Match(input).Groups;
+            return (display) => display.Replace(groups[1].Value, groups[2].Value);
+        }
+
+        if (input == "oct")
+            return (display) => Convert.ToString(int.Parse(display), 8);
+
+        if (input == "bksp")
+            return (display) => display.Length == 1 ? "0" : display.ToString()[..^1];
+
+        throw new UnreachableException();
     }
 
     [GeneratedRegex("^(\\d+)$")]
-    private static partial Regex Add();
+    private static partial Regex Append();
 
     [GeneratedRegex("^\\*(\\d+)$")]
     private static partial Regex Multiply();
@@ -74,38 +102,3 @@ public partial class Day05 : Problem
     [GeneratedRegex("^(\\d{1})->(\\d{1})$")]
     private static partial Regex Replace();
 }
-
-file class Append : Button
-{
-    private readonly char _digit;
-    public Append(char digit)
-    {
-        _digit = digit;
-    }
-
-    private protected override string ApplyImpl(string display) => display + _digit;
-}
-
-file class Multiply : Button
-{
-    private readonly int _factor;
-    public Multiply(int factor)
-    {
-        _factor = factor;
-    }
-
-    private protected override string ApplyImpl(string display) => (int.Parse(display) * _factor).ToString();
-}
-
-file abstract class Button
-{
-    private static readonly int _maxDisplayLength = 4;
-
-    public string Apply(string display)
-    {
-        string resultingDisplay = ApplyImpl(display);
-        return resultingDisplay.Length <= _maxDisplayLength ? resultingDisplay : display;
-    }
-
-    private protected abstract string ApplyImpl(string display);
-};
