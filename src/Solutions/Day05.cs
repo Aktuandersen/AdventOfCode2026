@@ -6,6 +6,8 @@ public partial class Day05 : Problem
 {
     private readonly IEnumerable<string> _buttons;
 
+    private readonly IEnumerable<Func<string, string>> _buttonOperations;
+
     public Day05()
     {
         _buttons = File.ReadAllText(GetInputPath()).Split(' ').Select(s => s[1..^1]);
