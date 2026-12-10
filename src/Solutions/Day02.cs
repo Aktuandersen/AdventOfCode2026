@@ -23,9 +23,9 @@ public class Day02 : Problem
         _input = File.ReadAllText(GetInputPath());
     }
 
-    public override int Solve1() => CalculatePathDistance(_input);
+    public override string Solve1() => CalculatePathDistance(_input).ToString();
 
-    public override int Solve2()
+    public override string Solve2()
     {
         char[] maxDistanceWaypointOrder = ['r', 'v', 'b', 'g', 'y', 'o'];
 
@@ -35,7 +35,7 @@ public class Day02 : Problem
             orderedPathBuilder.Append(waypoint, _input.Count(c => c == waypoint));
         }
 
-        return CalculatePathDistance(orderedPathBuilder.ToString());
+        return CalculatePathDistance(orderedPathBuilder.ToString()).ToString();
     }
 
     private static int CalculatePathDistance(string path)

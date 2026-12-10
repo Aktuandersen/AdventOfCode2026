@@ -9,7 +9,7 @@ new Day03().DisplaySolutions();
 new Day04().DisplaySolutions();
 new Day05().DisplaySolutions();
 new Day06().DisplaySolutions();
-new Day07().DisplaySolutions();
+//new Day07().DisplaySolutions();
 new Day08().DisplaySolutions();
 new Day09().DisplaySolutions();
 new Day10().DisplaySolutions();

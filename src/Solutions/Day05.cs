@@ -6,6 +6,7 @@ namespace AdventOfCode2026.Solutions;
 public partial class Day05 : Problem
 {
     private static readonly int _maxDisplayLength = 4;
+    private static readonly string _startingDisplay = "0";
     private readonly IEnumerable<Func<string, string>> _buttonOperations;
 
     public Day05()
@@ -16,15 +17,15 @@ public partial class Day05 : Problem
             .Select(InputToButtonOperation);
     }
 
-    public override int Solve1() => GetSumOfUniquePossibleDisplays(maxDepth: 3);
+    public override string Solve1() => GetSumOfUniquePossibleDisplays(maxDepth: 3).ToString();
 
-    public override int Solve2() => GetSumOfUniquePossibleDisplays(int.MaxValue);
+    public override string Solve2() => GetSumOfUniquePossibleDisplays(int.MaxValue).ToString();
 
 
     private int GetSumOfUniquePossibleDisplays(int maxDepth)
     {
-        HashSet<string> uniqueDisplays = ["0"];
-        HashSet<string> displaysToCheck = ["0"];
+        HashSet<string> uniqueDisplays = [_startingDisplay];
+        HashSet<string> displaysToCheck = [_startingDisplay];
         int depth = 0;
 
         while (displaysToCheck.Count > 0 && depth < maxDepth)
@@ -60,7 +61,7 @@ public partial class Day05 : Problem
         if (Append().IsMatch(input))
         {
             string toAppend = Append().Match(input).Groups[1].Value;
-            return (display) => display + toAppend;
+            return (display) => display == _startingDisplay ? toAppend : display + toAppend;
         }
 
         if (Multiply().IsMatch(input))
@@ -71,8 +72,8 @@ public partial class Day05 : Problem
 
         if (Divide().IsMatch(input))
         {
-            int divider = int.Parse(Divide().Match(input).Groups[1].Value);
-            return (display) => (int.Parse(display) / divider).ToString();
+            int denominator = int.Parse(Divide().Match(input).Groups[1].Value);
+            return (display) => (int.Parse(display) / denominator).ToString();
         }
 
         if (Replace().IsMatch(input))
@@ -85,7 +86,7 @@ public partial class Day05 : Problem
             return (display) => Convert.ToString(int.Parse(display), 8);
 
         if (input == "bksp")
-            return (display) => display.Length == 1 ? "0" : display.ToString()[..^1];
+            return (display) => display.Length == 1 ? "0" : display[..^1];
 
         throw new UnreachableException();
     }

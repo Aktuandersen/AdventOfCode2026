@@ -9,9 +9,9 @@ public class Day01 : Problem
         _ids = File.ReadAllLines(GetInputPath()).Select(int.Parse);
     }
 
-    public override int Solve1() => CalculateTop3Product(takeFirst: true);
+    public override string Solve1() => CalculateTop3Product(takeFirst: true).ToString();
 
-    public override int Solve2() => CalculateTop3Product(takeFirst: false);
+    public override string Solve2() => CalculateTop3Product(takeFirst: false).ToString();
 
     private int CalculateTop3Product(bool takeFirst)
     {

@@ -6,13 +6,13 @@ public class Day09 : Problem
     {
     }
 
-    public override int Solve1()
+    public override string Solve1()
     {
-        return 0;
+        return "";
     }
 
-    public override int Solve2()
+    public override string Solve2()
     {
-        return 0;
+        return "";
     }
 }

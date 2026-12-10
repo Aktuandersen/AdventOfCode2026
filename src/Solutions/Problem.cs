@@ -19,7 +19,7 @@ public abstract class Problem
         Console.WriteLine(Environment.NewLine);
     }
 
-    private static void DisplaySolution(int part, Func<int> solve)
+    private static void DisplaySolution(int part, Func<string> solve)
     {
         var stopwatch = Stopwatch.StartNew();
         Console.WriteLine($"Solution {part}: {solve()}");
@@ -27,8 +27,8 @@ public abstract class Problem
         Console.WriteLine($"Time taken: {stopwatch.ElapsedMilliseconds} ms");
     }
 
-    public abstract int Solve1();
-    public abstract int Solve2();
+    public abstract string Solve1();
+    public abstract string Solve2();
 
     protected string GetInputPath() => Path.Combine("input", $"{GetType().Name}.txt");
 }

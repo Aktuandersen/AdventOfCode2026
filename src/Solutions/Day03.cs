@@ -11,9 +11,9 @@ public class Day03 : Problem
         _treeLocations = [.. GetTreeLocations(grid)];
     }
 
-    public override int Solve1() => GetTotalSquareCount(includeRotated: false);
+    public override string Solve1() => GetTotalSquareCount(includeRotated: false).ToString();
 
-    public override int Solve2() => GetTotalSquareCount(includeRotated: true);
+    public override string Solve2() => GetTotalSquareCount(includeRotated: true).ToString();
 
     private int GetTotalSquareCount(bool includeRotated) => _treeLocations.Aggregate(0, (squareCount, tree) => squareCount += GetSquareCountForSingleTree(tree, includeRotated));
 

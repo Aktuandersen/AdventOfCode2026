@@ -10,12 +10,12 @@ public class Day04 : Problem
         _barcodes = File.ReadAllLines(GetInputPath());
     }
 
-    public override int Solve1() => _barcodes.Sum(GetMinimumInstructionCount);
+    public override string Solve1() => _barcodes.Sum(GetMinimumInstructionCount).ToString();
 
-    public override int Solve2()
+    public override string Solve2()
     {
         string longBarcode = string.Concat(_barcodes);
-        return GetMinimumInstructionCount(longBarcode);
+        return GetMinimumInstructionCount(longBarcode).ToString();
     }
 
     private static int GetMinimumInstructionCount(string barcode)
