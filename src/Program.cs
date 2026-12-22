@@ -12,6 +12,6 @@ Console.WriteLine(Environment.NewLine);
 //new Day07().DisplaySolutions();
 //new Day08().DisplaySolutions();
 //new Day09().DisplaySolutions();
-new Day10().DisplaySolutions();
-//new Day11().DisplaySolutions();
+//new Day10().DisplaySolutions();
+new Day11().DisplaySolutions();
 //new Day12().DisplaySolutions();

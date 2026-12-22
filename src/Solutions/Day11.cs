@@ -9,147 +9,149 @@ public partial class Day11 : Problem
 
     public override string Solve2()
     {
-        long start = 2026;
-        long start2 = 2026;
-        HashSet<long> nums = [2026];
+        List<Range> ranges = [new(2026, 2026)];
+
         int count = 0;
-        int length = _input.Length;
+
         foreach (string line in _input.Reverse())
         {
-            Console.WriteLine(line);
-            start = Running(start, line);
-            start2 = RunningNoIfOnlyAdd(start2, line);
-            Console.WriteLine(start);
-            //Console.WriteLine(start2);
-            nums = GetAccumulatorsProcessedToTargets(line, nums);
-            Console.WriteLine(nums.Count);
-            Console.WriteLine(string.Join(",", nums.Order()));
-            count++;
-            //Console.WriteLine($"{count} / {length}");
-            Console.WriteLine();
-            //if (count > 15)
-            //    break;
-        }
-        return nums.Count.ToString();
-    }
+            Console.WriteLine($"{++count} / {_input.Length}. Processing line {line}, Range count: {ranges.Count}");
 
-    private static long Running(long start, string line)
-    {
-        Match ifConditinoMatch = IfCondition().Match(line);
-        GroupCollection groups = ifConditinoMatch.Groups;
-        bool isSmallerThan = ifConditinoMatch.Success && groups["SmallerOrGreater"].Value == "<";
-        long y = ifConditinoMatch.Success ? long.Parse(groups["Y"].Value) : 0;
+            List<Range> newRanges = [];
 
-        Match subtractMatch = Subtract().Match(line);
-        Match addMatch = Add().Match(line);
+            Match ifConditionMatch = IfCondition().Match(line);
+            Match addMatch = Add().Match(line);
+            Match subtractMatch = Subtract().Match(line);
 
-        bool ifConditionSatisfied = true;
+            bool hasCondition = ifConditionMatch.Success;
+            bool isSmallerThan = false;
+            long y = 0;
 
-        if (ifConditinoMatch.Success)
-        {
-            ifConditionSatisfied = isSmallerThan ? start < y : start > y;
-        }
-
-        if (ifConditionSatisfied)
-        {
-            if (subtractMatch.Success)
+            if (hasCondition)
             {
-                return long.Parse(subtractMatch.Groups["X"].Value) - start;
+                GroupCollection groups = ifConditionMatch.Groups;
+                y = long.Parse(groups["Y"].Value);
+                isSmallerThan = groups["SmallerOrGreater"].Value == "<";
             }
 
-            if (addMatch.Success)
+            long x = addMatch.Success
+                ? long.Parse(addMatch.Groups["X"].Value)
+                : subtractMatch.Success
+                    ? long.Parse(subtractMatch.Groups["X"].Value)
+                    : 0;
+
+            foreach (Range range in ranges)
             {
-                return start - long.Parse(addMatch.Groups["X"].Value);
-            }
-        }
+                Range prior = range.Copy();
 
-
-        return start;
-    }
-
-    private static long RunningNoIfOnlyAdd(long start, string line)
-    {
-        Match subtractMatch = Subtract().Match(line);
-        Match addMatch = Add().Match(line);
-
-        if (subtractMatch.Success)
-        {
-            return long.Parse(subtractMatch.Groups["X"].Value) - start;
-        }
-
-        if (addMatch.Success)
-        {
-            return start - long.Parse(addMatch.Groups["X"].Value);
-        }
-
-        return start;
-    }
-
-    private static HashSet<long> GetAccumulatorsProcessedToTargets(string line, HashSet<long> targets)
-    {
-        HashSet<long> result = [];
-
-        Match ifConditinoMatch = IfCondition().Match(line);
-
-        //if (!ifConditinoMatch.Success)
-        //    return targets;
-
-        GroupCollection groups = ifConditinoMatch.Groups;
-        bool isSmallerThan = ifConditinoMatch.Success && groups["SmallerOrGreater"].Value == "<";
-        long y = ifConditinoMatch.Success ? long.Parse(groups["Y"].Value) : 0;
-
-        Match subtractMatch = Subtract().Match(line);
-        Match addMatch = Add().Match(line);
-
-        foreach (long target in targets)
-        {
-            bool ifConditionSatisfied = true;
-
-            if (ifConditinoMatch.Success)
-            {
-                ifConditionSatisfied = isSmallerThan ? target < y : target > y;
-            }
-
-            if (!ifConditionSatisfied)
-                result.Add(target);
-
-
-            if (subtractMatch.Success)
-            {
-                long candidate = long.Parse(subtractMatch.Groups["X"].Value) - target;
-                if (ifConditinoMatch.Success)
+                if (addMatch.Success)
                 {
-                    bool ifConditionSatisfied2 = isSmallerThan ? candidate < y : candidate > y;
+                    prior.Add(-x);
+                }
+                else if (subtractMatch.Success)
+                {
+                    prior.Subtract(x);
+                }
 
-                    if (ifConditionSatisfied2)
-                        result.Add(candidate);
+                if (!hasCondition)
+                {
+                    newRanges.Add(prior);
+                    continue;
+                }
+
+                Range? unchanged = isSmallerThan ? range.WhereGreaterThan(y - 1) : range.WhereSmallerThan(y + 1);
+
+                if (unchanged is not null)
+                    newRanges.Add(unchanged);
+
+                Range? transformed = isSmallerThan ? prior.WhereSmallerThan(y) : prior.WhereGreaterThan(y);
+
+                if (transformed is not null)
+                    newRanges.Add(transformed);
+            }
+
+            ranges = Range.Flatten(newRanges);
+        }
+
+        return ranges.Sum(r => r.Count).ToString();
+    }
+
+    private class Range
+    {
+        public long Start => _start;
+        public long End => _end;
+
+        private long _start;
+        private long _end;
+
+        public long Count => Math.Abs(_end - _start) + 1;
+
+        public Range(long start, long end)
+        {
+            (_start, _end) = (start, end);
+        }
+
+        public override string ToString()
+        {
+            return $"{_start}-{_end}";
+        }
+
+        public Range Copy() => new(_start, _end);
+
+        public static List<Range> Flatten(List<Range> ranges)
+        {
+            List<Range> result = [];
+
+            var ordered = ranges.OrderBy(x => x._start).ToList();
+            Range current = ordered.First();
+
+            foreach (Range range in ordered.Skip(1))
+            {
+                if (range._start <= current._end + 1)
+                {
+                    current = new Range(current._start, Math.Max(current._end, range._end));
                 }
                 else
                 {
-                    result.Add(candidate);
+                    result.Add(current);
+                    current = range;
                 }
             }
 
+            result.Add(current);
 
-            if (addMatch.Success)
-            {
-                long candidate = target - long.Parse(addMatch.Groups["X"].Value);
-                if (ifConditinoMatch.Success)
-                {
-
-                    bool ifConditionSatisfied2 = isSmallerThan ? candidate < y : candidate > y;
-
-                    if (ifConditionSatisfied2)
-                        result.Add(candidate);
-                }
-                else
-                {
-                    result.Add(candidate);
-                }
-            }
+            return result;
         }
 
-        return result;
+        public Range? WhereSmallerThan(long than)
+        {
+            if (than <= _start)
+                return null;
+
+            return new Range(Math.Min(_start, than), Math.Min(_end, than - 1));
+        }
+
+        public Range? WhereGreaterThan(long than)
+        {
+            if (than >= _end)
+                return null;
+
+            return new Range(Math.Max(_start, than + 1), Math.Max(_end, than));
+        }
+
+        public void Add(long num)
+        {
+            _start += num;
+            _end += num;
+        }
+
+        public void Subtract(long num)
+        {
+            var newEnd = Math.Max(num - _start, num - _end);
+            var newStart = Math.Min(num - _start, num - _end);
+            _end = newEnd;
+            _start = newStart;
+        }
     }
 
     private long RunProgram(long initialAccumulator)
@@ -202,6 +204,4 @@ public partial class Day11 : Problem
 
     [GeneratedRegex("^.*if acc (?<SmallerOrGreater><|>) (?<Y>\\-{0,1}\\d+)$")]
     private static partial Regex IfCondition();
-
-
 }
