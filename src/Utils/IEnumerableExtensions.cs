@@ -6,4 +6,9 @@ public static class IEnumerableExtensions
     {
         public int Product() => enumerable.Aggregate(1, (next, current) => current *= next);
     }
+
+    extension(IEnumerable<long> enumerable)
+    {
+        public long Product() => enumerable.Aggregate((long)1, (next, current) => current *= next);
+    }
 }
