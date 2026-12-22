@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2026.Solutions;
+﻿using AdventOfCode2026.Utils;
+
+namespace AdventOfCode2026.Solutions;
 
 public class Day01 : Problem
 {
@@ -6,20 +8,25 @@ public class Day01 : Problem
 
     public Day01()
     {
-        _ids = File.ReadAllLines(GetInputPath()).Select(int.Parse);
+        _ids = _input.Select(int.Parse);
     }
 
-    public override string Solve1() => CalculateTop3Product(takeFirst: true).ToString();
+    public override string Solve1() =>
+        GetIdsOrderedByCount()
+        .Take(3)
+        .Select(x => x.Id)
+        .Product()
+        .ToString();
 
-    public override string Solve2() => CalculateTop3Product(takeFirst: false).ToString();
+    public override string Solve2() =>
+        GetIdsOrderedByCount()
+        .TakeLast(3)
+        .Select(x => x.Id)
+        .Product()
+        .ToString();
 
-    private int CalculateTop3Product(bool takeFirst)
-    {
-        var groupedIds = _ids.GroupBy(id => id)
-            .Select(group => new { Id = group.Key, Count = group.Count() })
+    private IEnumerable<(int Id, int Count)> GetIdsOrderedByCount() =>
+        _ids.GroupBy(id => id)
+            .Select(group => (Id: group.Key, Count: group.Count()))
             .OrderByDescending(x => x.Count);
-
-        return (takeFirst ? groupedIds.Take(3) : groupedIds.TakeLast(3))
-            .Aggregate(1, (current, next) => current *= next.Id);
-    }
 }

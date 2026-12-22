@@ -9,8 +9,7 @@ public class Day10 : Problem
     private readonly IEnumerable<Dictionary<(int Row, int Col), char>> _grids = [];
     public Day10()
     {
-        string[] input = File.ReadAllLines(GetInputPath());
-        _grids = GetGrids(input);
+        _grids = GetGrids(_input);
     }
 
     public override string Solve1() =>

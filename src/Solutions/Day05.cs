@@ -11,7 +11,8 @@ public partial class Day05 : Problem
 
     public Day05()
     {
-        _buttonOperations = File.ReadAllText(GetInputPath())
+        _buttonOperations = _input
+            .Single()
             .Split(' ')
             .Select(s => s[1..^1])
             .Select(InputToButtonOperation);

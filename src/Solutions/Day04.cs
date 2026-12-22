@@ -3,18 +3,12 @@
 public class Day04 : Problem
 {
     private static readonly char _wildCard = '?';
-    private readonly IEnumerable<string> _barcodes;
 
-    public Day04()
-    {
-        _barcodes = File.ReadAllLines(GetInputPath());
-    }
-
-    public override string Solve1() => _barcodes.Sum(GetMinimumInstructionCount).ToString();
+    public override string Solve1() => _input.Sum(GetMinimumInstructionCount).ToString();
 
     public override string Solve2()
     {
-        string longBarcode = string.Concat(_barcodes);
+        string longBarcode = string.Concat(_input);
         return GetMinimumInstructionCount(longBarcode).ToString();
     }
 

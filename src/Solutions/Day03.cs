@@ -7,15 +7,14 @@ public class Day03 : Problem
 
     public Day03()
     {
-        string[] grid = File.ReadAllLines(GetInputPath());
-        _treeLocations = [.. GetTreeLocations(grid)];
+        _treeLocations = [.. GetTreeLocations(_input)];
     }
 
     public override string Solve1() => GetTotalSquareCount(includeRotated: false).ToString();
 
     public override string Solve2() => GetTotalSquareCount(includeRotated: true).ToString();
 
-    private int GetTotalSquareCount(bool includeRotated) => _treeLocations.Aggregate(0, (squareCount, tree) => squareCount += GetSquareCountForSingleTree(tree, includeRotated));
+    private int GetTotalSquareCount(bool includeRotated) => _treeLocations.Sum(tree => GetSquareCountForSingleTree(tree, includeRotated));
 
     private int GetSquareCountForSingleTree(TreeLocation upperLeftCorner, bool includeRotated)
     {

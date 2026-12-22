@@ -21,7 +21,7 @@ public class Day06 : Problem
 
     public Day06()
     {
-        _connections = [.. File.ReadAllLines(GetInputPath()).Select(Connection.FromString)];
+        _connections = [.. _input.Select(Connection.FromString)];
     }
 
     public override string Solve1()

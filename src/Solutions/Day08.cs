@@ -11,7 +11,7 @@ public class Day08 : Problem
 
     public Day08()
     {
-        ImmutableList<string> lines = [.. File.ReadAllLines(GetInputPath())];
+        ImmutableList<string> lines = [.. _input];
 
         _seed = GetInputValue(lines[0]);
         _passwordStart = int.Parse(GetInputValue(lines[1]));

@@ -4,6 +4,14 @@ namespace AdventOfCode2026.Solutions;
 
 public abstract class Problem
 {
+    private protected string[] _input;
+
+    public Problem()
+    {
+        string inputPath = Path.Combine("input", $"{GetType().Name}.txt");
+        _input = File.ReadAllLines(inputPath);
+    }
+
     public void DisplaySolutions()
     {
         Console.WriteLine(GetType().Name);
@@ -29,6 +37,4 @@ public abstract class Problem
 
     public abstract string Solve1();
     public abstract string Solve2();
-
-    protected string GetInputPath() => Path.Combine("input", $"{GetType().Name}.txt");
 }

@@ -16,14 +16,14 @@ public class Day02 : Problem
     }.ToImmutableDictionary();
     private static readonly char _startingWaypoint = 'r';
 
-    private readonly string _input;
+    private readonly string _pattern;
 
     public Day02()
     {
-        _input = File.ReadAllText(GetInputPath());
+        _pattern = _input.Single();
     }
 
-    public override string Solve1() => CalculatePathDistance(_input).ToString();
+    public override string Solve1() => CalculatePathDistance(_pattern).ToString();
 
     public override string Solve2()
     {
@@ -32,7 +32,7 @@ public class Day02 : Problem
         StringBuilder orderedPathBuilder = new();
         foreach (char waypoint in maxDistanceWaypointOrder)
         {
-            orderedPathBuilder.Append(waypoint, _input.Count(c => c == waypoint));
+            orderedPathBuilder.Append(waypoint, _pattern.Count(c => c == waypoint));
         }
 
         return CalculatePathDistance(orderedPathBuilder.ToString()).ToString();
